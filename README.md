@@ -107,3 +107,10 @@ The public site and CRM lead leg are live and were verified on 2026-10-16. Two a
 ## License and credits
 
 No LICENSE file is present in this repository, so public visibility is not a reuse license. Patriot Pest Control website content belongs to its owner. The connected business platform is AlphaFlux.
+
+## Archive
+
+Material that is not actively used does not sit on this branch. It lives
+on the `archive/unused-2026-12-08` branch under `archive/`, with an
+`ARCHIVE.md` table of contents there saying what each item is and how to
+bring it back.
