@@ -28,6 +28,7 @@ const pagePrices = `<section class="block">
           <li>Earwigs</li>
           <li class="excl">Excludes Fleas, Ticks, Bedbugs, WDO</li>
         </ul>
+        <a class="btn btn-ghost" style="margin-top:1.2rem;width:100%;justify-content:center" href="/signup?plan=bronze">Choose Bronze ▸</a>
       </div>
 
       <div class="plan">
@@ -45,6 +46,7 @@ const pagePrices = `<section class="block">
           <li>Earwigs</li>
           <li class="excl">Excludes Fleas, Ticks, Bedbugs, WDO</li>
         </ul>
+        <a class="btn btn-ghost" style="margin-top:1.2rem;width:100%;justify-content:center" href="/signup?plan=silver">Choose Silver ▸</a>
       </div>
 
       <div class="plan gold">
@@ -66,6 +68,7 @@ const pagePrices = `<section class="block">
           <li class="bonus">Seasonal deep-dives, 24-hr callbacks &amp; re-services</li>
           <li class="excl">Excludes WDO, Fleas &amp; Ticks, Bedbugs</li>
         </ul>
+        <a class="btn btn-primary" style="margin-top:1.2rem;width:100%;justify-content:center" href="/signup?plan=gold">Choose Gold ▸</a>
       </div>
 
     </div>

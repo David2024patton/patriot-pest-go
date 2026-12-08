@@ -139,7 +139,7 @@ const layoutHTML = `<!DOCTYPE html>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Barlow:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/assets/styles.css?v=20261104-price1">
+  <link rel="stylesheet" href="/assets/styles.css?v=20261207-bb4">
   {{if .AppUI}}<link rel="stylesheet" href="/assets/admin.css">{{end}}
   <link rel="stylesheet" href="/assets/beacon.css">
   <link rel="stylesheet" href="/assets/pwa-install.css">
@@ -148,8 +148,15 @@ const layoutHTML = `<!DOCTYPE html>
 <body{{if .BodyClass}} class="{{.BodyClass}}"{{end}}>
 
 <nav class="top-nav" aria-label="Main navigation">
-  <button id="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="navlinks">☰</button>
-  <a class="brand" href="/"><span class="star">★</span> PATRIOT PEST CONTROL</a>
+  <div class="top-nav-left">
+    <button id="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="navlinks">☰</button>
+    <a class="brand" href="/"><span class="star">★</span> PATRIOT PEST CONTROL</a>
+  </div>
+  <span class="bug-counter" id="bug-count-top" aria-label="Bugs eliminated" title="Bugs eliminated"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/></svg><b class="bug-num">0</b></span>
+  <div class="top-nav-right">
+    <a class="top-game-btn" href="/#bugblaster-sec"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 12h4M8 10v4"/><path d="M15 13h.01M18 11h.01"/></svg> Play Game</a>
+    <a class="nav-cta top-cta" href="{{.PhoneHref}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg> {{.PhoneDisplay}}</a>
+  </div>
 </nav>
 <div class="navlinks" id="navlinks">
     <a class="nl{{if eq .Page "home"}} active{{end}}" href="/"><span class="nl-name">Home</span><span class="nl-desc">Front page &amp; highlights</span></a>
@@ -163,10 +170,12 @@ const layoutHTML = `<!DOCTYPE html>
     <a class="nl" href="/#bugblaster-sec"><span class="nl-name"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 12h4M8 10v4"/><path d="M15 13h.01M18 11h.01"/></svg> Bug Blaster</span><span class="nl-desc">Play the bug bomb game</span></a>
     <a class="nl" href="/links"><span class="nl-name"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg> All Links</span><span class="nl-desc">Every page in one list</span></a>
     {{/* Sign In is intentionally inert until the AlphaFlux platform is ready. */}}
+    <a class="nl" href="/signup"><span class="nl-name">Sign Up</span><span class="nl-desc">Pick a plan &amp; get started</span></a>
     <span class="nl signin-soon" aria-disabled="true" title="Online accounts are coming soon"><span class="nl-name">Sign In</span><span class="nl-desc">Accounts coming soon</span></span>
     <a class="nav-cta" href="{{.PhoneHref}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg> {{.PhoneDisplay}}</a>
 </div>
 <div class="nav-scrim" aria-hidden="true"></div>
+<div id="combo-banner" aria-live="polite"></div>
 
 <main>
 {{if and .Crumb (gt (len .Crumb) 1)}}
@@ -179,34 +188,34 @@ const layoutHTML = `<!DOCTYPE html>
 {{.PageBody}}
 </main>
 
-<!-- Mobile sticky navigation (marketing pages only) -->
-<nav class="mobile-sticky-nav" aria-label="Mobile quick navigation">
-  <a href="javascript:history.back()" aria-label="Back">
-    <svg width="22" height="22" viewBox="0 0 16 16" fill="currentColor"><path d="M11.354 1.646a.5.5 0 0 1 0 .708L5.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0z"/></svg>
-    <span class="label">Back</span>
+<!-- Floating bottom dock (desktop & mobile) -->
+<nav class="floating-dock" aria-label="Primary navigation">
+  <a class="{{if eq .Page "home"}}active{{end}}" href="/">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+    <span>Home</span>
   </a>
-  <a href="/" aria-label="Home">
-    <svg width="22" height="22" viewBox="0 0 16 16" fill="currentColor"><path d="M8.707 1.5a1 1 0 0 0-1.414 0L.646 8.146a.5.5 0 0 0 .708.708L2 8.207V13.5A1.5 1.5 0 0 0 3.5 15h9a1.5 1.5 0 0 0 1.5-1.5V8.207l.646.647a.5.5 0 0 0 .708-.708L13 5.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293z"/></svg>
-    <span class="label">Home</span>
+  <a class="{{if eq .Page "services"}}active{{end}}" href="/services">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+    <span>Services</span>
   </a>
-  <a href="{{.PhoneHref}}" aria-label="Call">
-    <svg width="22" height="22" viewBox="0 0 16 16" fill="currentColor"><path d="M1.885.511a1.745 1.745 0 0 1 2.61.163L6.29 2.98c.329.423.445.974.315 1.494l-.547 2.19a.68.68 0 0 0 .178.643l2.457 2.457a.68.68 0 0 0 .644.178l2.189-.547a1.745 1.745 0 0 1 1.494.315l2.306 1.794c.829.645.905 1.87.163 2.611l-1.034 1.034c-.74.74-1.846 1.065-2.877.702a18.6 18.6 0 0 1-7.01-4.42 18.6 18.6 0 0 1-4.42-7.009c-.362-1.03-.037-2.137.703-2.877z"/></svg>
-    <span class="label">Call</span>
+  <a class="{{if eq .Page "prices"}}active{{end}}" href="/prices">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.5"/></svg>
+    <span>Prices</span>
   </a>
-  <a href="/contact" aria-label="Contact">
-    <svg width="22" height="22" viewBox="0 0 16 16" fill="currentColor"><path d="M.05 3.555A2 2 0 0 1 2 2h12a2 2 0 0 1 1.95 1.555L8 8.414zM0 4.697v7.104l5.803-3.558zM6.761 8.83l-6.57 4.027A2 2 0 0 0 2 14h12a2 2 0 0 0 1.808-1.143l-6.57-4.027L8 9.586zm1.964.372 6.57 4.027A2 2 0 0 0 16 13.802V4.697l-5.803 3.546z"/></svg>
-    <span class="label">Contact</span>
+  <a class="{{if eq .Page "areas"}}active{{end}}" href="/service-areas">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+    <span>Areas</span>
   </a>
-  <span class="mnav-soon" aria-disabled="true" title="Online accounts are coming soon" aria-label="Login (coming soon)">
-    <svg width="22" height="22" viewBox="0 0 16 16" fill="currentColor"><path d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6m2-3a2 2 0 1 1-4 0 2 2 0 0 1 4 0m4 8c0 1-1 1-1 1H3s-1 0-1-1 1-4 6-4 6 3 6 4m-1-.004c-.001-.246-.154-.986-.832-1.664C11.516 10.68 10.289 10 8 10s-3.516.68-4.168 1.332c-.678.678-.83 1.418-.832 1.664z"/></svg>
-    <span class="label">Login</span>
-  </span>
-  <a href="javascript:history.forward()" aria-label="Forward">
-    <svg width="22" height="22" viewBox="0 0 16 16" fill="currentColor"><path d="M4.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L10.293 8 4.646 2.354a.5.5 0 0 1 0-.708z"/></svg>
-    <span class="label">Forward</span>
+  <a class="{{if eq .Page "contact"}}active{{end}}" href="/contact">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+    <span>Contact</span>
   </a>
+  <button type="button" id="dock-menu-btn" aria-label="Open menu">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    <span>More</span>
+  </button>
+  <span class="dock-bug-badge" id="bug-count-dock" aria-label="Bugs eliminated"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="7"/><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/></svg><b class="bug-num">0</b></span>
 </nav>
-<div class="mobile-nav-spacer"></div>
 
 <footer class="site-footer">
   <div class="wrap">
@@ -247,7 +256,7 @@ const layoutHTML = `<!DOCTYPE html>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-<script src="/assets/main.js?v=20261028-nav2"></script>
+<script src="/assets/main.js?v=20261207-bb4"></script>
 {{if .Track}}<script src="/assets/js/tracker.js" defer></script>{{end}}
 {{template "install-banner" .}}
 <script src="/assets/pwa-install.js"></script>
@@ -367,7 +376,7 @@ const layoutHTML = `<!DOCTYPE html>
 const namedTemplates = `
 {{define "analytics"}}{{if .AnalyticsOn}}
 <style>
-.ppc-consent{position:fixed;left:16px;right:16px;bottom:16px;z-index:120;background:#fff;color:#1c2415;border:2px solid #1c2415;border-radius:16px;box-shadow:0 14px 34px rgba(0,0,0,.28);padding:18px 20px;max-width:560px;margin:0 auto;font-family:inherit}
+.ppc-consent{position:fixed;left:16px;right:16px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:1120;background:#fff;color:#1c2415;border:2px solid #1c2415;border-radius:16px;box-shadow:0 14px 34px rgba(0,0,0,.28);padding:18px 20px;max-width:560px;margin:0 auto;font-family:inherit}
 .ppc-consent-text{margin:0 0 12px;font-size:15px;line-height:1.5}
 .ppc-consent-row{display:flex;gap:10px;flex-wrap:wrap}
 .ppc-consent-accept{background:#1c2415;color:#fff;border:none;border-radius:999px;padding:11px 26px;font-weight:800;cursor:pointer}
@@ -377,7 +386,7 @@ const namedTemplates = `
    row underneath that bar, where no tap can land. Float the banner just
    above the bar instead, the same lift the install banner uses.
    Desktop rendering is unchanged. */
-@media (max-width:960px){.ppc-consent{bottom:calc(72px + env(safe-area-inset-bottom))}}
+
 </style>
 <script>
 /* Cookie consent gate (W3-10): every analytics loader on this site runs

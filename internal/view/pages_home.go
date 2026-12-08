@@ -35,11 +35,19 @@ const pageHome = `<!-- ============ HERO ============ -->
 <!-- ============ THREAT BOARD (DB-driven, every pest) ============ -->
 <section id="threats">
   <div class="wrap threats-head">
-    <div class="eyebrow">SEC. 01 // THREAT ASSESSMENT</div>
-    <h2 data-reveal>Know your <em>enemy.</em></h2>
-    <p class="lead" data-reveal>{{.PestCount}} hostile categories operate in your region right now. Each one is identified, tracked, and eliminated with eco-friendly, family-safe treatments. Scroll the threat board.</p>
+    <div class="threats-bar">
+      <div>
+        <div class="eyebrow">SEC. 01 // THREAT ASSESSMENT</div>
+        <h2 data-reveal>Know your <em>enemy.</em></h2>
+        <p class="lead" data-reveal>{{.PestCount}} hostile categories operate in your region right now. Each one is identified, tracked, and eliminated with eco-friendly, family-safe treatments.</p>
+      </div>
+      <div class="carousel-controls" aria-label="Carousel controls">
+        <button type="button" class="carousel-btn" id="threat-prev" aria-label="Previous pests">‹</button>
+        <button type="button" class="carousel-btn" id="threat-next" aria-label="Next pests">›</button>
+      </div>
+    </div>
   </div>
-  <div class="wrap" style="max-width:100%;padding-right:0"><div class="threat-pin" id="threat-track">
+  <div class="wrap"><div class="threat-pin" id="threat-track">
     {{range $i, $p := .Pests}}
     <div class="threat-card" data-reveal>
       <span class="neutralized">Neutralized</span>
@@ -165,14 +173,14 @@ const pageHome = `<!-- ============ HERO ============ -->
       <div class="bb-overlay" id="bugblaster-start">
         <div class="bb-card">
           <div class="bb-title">BUG BLASTER</div>
-          <p>Click / tap anywhere to drop a bomb.<br>Blast radius does the rest.</p>
+          <p>Left-click / tap to shoot.<br>Hold / Right-click (or FOGGER) to lure &amp; fog waves!</p>
           <button type="button" class="btn btn-primary">START MISSION</button>
         </div>
       </div>
     </div>
   </div>
 </section>
-<script src="/assets/js/bugblaster.js" defer></script>
+<script src="/assets/js/bugblaster.js?v=20261207-bb4" defer></script>
 
 <!-- ============ FINAL ORDERS ============ -->
 <section id="final" class="block cta-band">

@@ -63,9 +63,27 @@ const pageSignup = `<section class="block">
           <input type="text" id="zip" name="zip" maxlength="10" autocomplete="postal-code" value="{{.OldZip}}">
         </div>
         <div class="field">
+          <label for="plan">Select your plan</label>
+          <select id="plan" name="plan">
+            <option value="gold">Gold — $79/mo (Recommended)</option>
+            <option value="silver">Silver — $59/mo (Interior + Exterior)</option>
+            <option value="bronze">Bronze — $49/mo (Exterior Only)</option>
+            <option value="onetime">One-Time Service / Free Quote</option>
+          </select>
+        </div>
+        <div class="field">
           <label for="pest">What pest is bugging you?</label>
           <select id="pest" name="pest">{{raw .PestOptions}}</select>
-        </div>` + smsConsent + `
+        </div>
+        <script>
+        (function(){
+          try {
+            var p = new URLSearchParams(window.location.search).get("plan");
+            var sel = document.getElementById("plan");
+            if (p && sel && sel.querySelector("option[value="" + p + ""]")) sel.value = p;
+          } catch(e){}
+        })();
+        </script>` + smsConsent + `
         <button type="submit" style="min-height:48px;background:var(--orange);color:var(--ink);border:0;padding:0 1.6rem;font-family:var(--display);text-transform:uppercase;cursor:pointer">Sign Up</button>
         <p style="color:var(--khaki);font-size:.8rem">Online accounts are coming soon. For now, call or message us and a real human will take care of you.</p>
       </form>

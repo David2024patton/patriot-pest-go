@@ -200,7 +200,7 @@ const pageHomePop = `<!-- ============ POP HERO ============ -->
     </div>
   </div>
 </section>
-<script src="/assets/js/bugblaster.js" defer></script>
+<script src="/assets/js/bugblaster.js?v=20261207-bb4" defer></script>
 
 <!-- ============ FINAL CTA ============ -->
 <section class="pop-sec">
