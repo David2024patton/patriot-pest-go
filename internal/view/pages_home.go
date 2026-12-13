@@ -135,7 +135,7 @@ const pageHome = `<!-- ============ HERO ============ -->
     <div class="eyebrow">SEC. 05 // THE GUARANTEE</div>
     <h2 data-reveal>We stand behind <em>every mission.</em></h2>
     <div class="stat-grid">
-      <div class="stat" data-reveal><span class="num" data-count="100">0</span><span class="unit">%</span><span class="cap">SATISFACTION GUARANTEED</span></div>
+      <div class="stat" data-reveal><span class="num" data-count="100">100</span><span class="unit">%</span><span class="cap">SATISFACTION GUARANTEED</span></div>
       <div class="stat" data-reveal><span class="num" data-count="90">90</span><span class="unit">-DAY</span><span class="cap">WARRANTY ON ALL TREATMENTS</span></div>
       <div class="stat" data-reveal><span class="num">24/7</span><span class="cap">APPOINTMENT SCHEDULING</span></div>
       <div class="stat" data-reveal><span class="num" data-count="3">3</span><span class="unit"> STATES</span><span class="cap">WA · ID · OR</span></div>
