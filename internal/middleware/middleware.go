@@ -117,6 +117,25 @@ func CORS(next http.Handler) http.Handler {
 	})
 }
 
+// WWWRedirect permanently redirects every request on the www host to the
+// same path on the apex domain. The bare domain is the canonical host: the
+// site used to answer 200 on both hosts, each declaring itself canonical,
+// which split search ranking between the two. report.patriotpest.pro and
+// every other host pass through untouched.
+func WWWRedirect(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		host := strings.ToLower(r.Host)
+		if h, _, err := net.SplitHostPort(host); err == nil {
+			host = h
+		}
+		if host == "www.patriotpest.pro" {
+			http.Redirect(w, r, "https://patriotpest.pro"+r.URL.RequestURI(), http.StatusMovedPermanently)
+			return
+		}
+		next.ServeHTTP(w, r)
+	})
+}
+
 // RequestID ensures X-Request-ID on every request.
 func RequestID(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

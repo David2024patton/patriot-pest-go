@@ -83,6 +83,7 @@ func main() {
 	r := chi.NewRouter()
 	r.Use(custommw.RequestID)
 	r.Use(custommw.SlogLogger(logger))
+	r.Use(custommw.WWWRedirect)
 	r.Use(recoverer(logger))
 	r.Use(custommw.Timeout(15 * time.Second))
 	r.Use(custommw.SecurityHeaders)

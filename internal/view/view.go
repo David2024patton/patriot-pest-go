@@ -524,39 +524,26 @@ func withBase(r *http.Request, page, title, description, keywords string) map[st
 	return d
 }
 
-// canonicalHosts are the only Host values trusted for canonical/OG URLs.
-// Anything else (e.g. a forged Host header) falls back to the primary domain.
-var canonicalHosts = map[string]bool{
-	"patriotpest.pro":      true,
-	"www.patriotpest.pro":  true,
-	"go.patriotpest.pro":   true,
-	"test.patriotpest.pro": true,
-}
+// primaryHost is the canonical public host. The bare domain is the one
+// canonical host for the whole site: the www host 301-redirects to it
+// (middleware.WWWRedirect), and canonical, robots.txt, sitemap.xml and
+// llms.txt URLs always point at it, whatever Host a request arrived on
+// (including a forged Host header, which is never trusted).
+const primaryHost = "patriotpest.pro"
 
-// canonical builds the absolute canonical URL for the current request.
+// canonical builds the absolute canonical URL for the current request:
+// always the apex version of the request path. The site is HTTPS-only;
+// the scheme is never taken from the client-supplied
+// X-Forwarded-Proto header.
 func canonical(r *http.Request) string {
-	host := strings.ToLower(r.Host)
-	if !canonicalHosts[host] {
-		host = "www.patriotpest.pro"
-	}
-	// The site is HTTPS-only; the scheme is never taken from the
-	// client-supplied X-Forwarded-Proto header.
-	scheme := "https"
-	return scheme + "://" + host + r.URL.Path
+	return "https://" + primaryHost + r.URL.Path
 }
 
-// SiteBase returns the trusted absolute base URL (scheme + host) for the
-// current request — used by robots.txt, sitemap.xml and llms.txt so they
-// always advertise the real domain even under a forged Host header.
+// SiteBase returns the trusted absolute base URL (scheme + host) — used by
+// robots.txt, sitemap.xml and llms.txt so they always advertise the
+// canonical apex domain.
 func SiteBase(r *http.Request) string {
-	host := strings.ToLower(r.Host)
-	if !canonicalHosts[host] {
-		host = "www.patriotpest.pro"
-	}
-	// The site is HTTPS-only; the scheme is never taken from the
-	// client-supplied X-Forwarded-Proto header.
-	scheme := "https"
-	return scheme + "://" + host
+	return "https://" + primaryHost
 }
 
 // render runs the layout for a page, merging page-specific data into base.
