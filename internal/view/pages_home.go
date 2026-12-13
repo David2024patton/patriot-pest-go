@@ -58,8 +58,6 @@ const pageHome = `<!-- ============ HERO ============ -->
       <h3><a href="/pest/{{$p.Slug}}" style="color:inherit;text-decoration:none">{{$p.Name}}</a></h3>
       {{if $p.ScientificName}}<div class="sci">{{$p.ScientificName}}</div>{{end}}
       <p>{{$p.Description}}</p>
-      <div class="meter"><div class="label"><span>Threat Level</span><span>{{$p.ThreatLevel}}%</span></div>
-      <div class="bar"><div class="fill" data-lvl="{{$p.ThreatLevel}}"></div></div></div>
     </div>
     {{end}}
     <div class="threat-end" data-reveal><p>Every target on this board is covered by Patriot Pest Control.</p><a class="btn btn-primary" href="/services">Full Service List ▸</a></div>
