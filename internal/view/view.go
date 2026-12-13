@@ -17,11 +17,10 @@ import (
 	custommw "github.com/David2024patton/patriot-pest-go/internal/middleware"
 )
 
-// ---- Sign-in placeholder ---------------------------------------------
-// The top-nav "Sign In" button is intentionally inert (a disabled span, not a
-// link) until the AlphaFlux platform is ready to host accounts. When it is,
-// replace the .signin-soon span in the nav with a real link and re-add the
-// destination here.
+// ---- Sign-in ----------------------------------------------------------
+// The nav carries no "Sign In" item: online accounts do not exist yet, and a
+// disabled dead end only confused visitors. When the AlphaFlux platform is
+// ready to host accounts, add a real Sign In link to the nav.
 
 // ---- FuncMap (stateless helpers; per-request values come in the data map) ----
 
@@ -169,9 +168,7 @@ const layoutHTML = `<!DOCTYPE html>
     <a class="nl" href="/contact"><span class="nl-name">Contact</span><span class="nl-desc">Get your free quote</span></a>
     <a class="nl" href="/#bugblaster-sec"><span class="nl-name"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 12h4M8 10v4"/><path d="M15 13h.01M18 11h.01"/></svg> Bug Blaster</span><span class="nl-desc">Play the bug bomb game</span></a>
     <a class="nl" href="/links"><span class="nl-name"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg> All Links</span><span class="nl-desc">Every page in one list</span></a>
-    {{/* Sign In is intentionally inert until the AlphaFlux platform is ready. */}}
     <a class="nl" href="/signup"><span class="nl-name">Sign Up</span><span class="nl-desc">Pick a plan &amp; get started</span></a>
-    <span class="nl signin-soon" aria-disabled="true" title="Online accounts are coming soon"><span class="nl-name">Sign In</span><span class="nl-desc">Accounts coming soon</span></span>
     <a class="nav-cta" href="{{.PhoneHref}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg> {{.PhoneDisplay}}</a>
 </div>
 <div class="nav-scrim" aria-hidden="true"></div>
