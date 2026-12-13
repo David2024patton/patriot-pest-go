@@ -55,7 +55,7 @@ func TestSitemapXMLNoPriorityHasLastmod(t *testing.T) {
 		t.Errorf("sitemap.xml: %d <url> entries but %d <lastmod> dates", urlBlocks, len(lastmods))
 	}
 	for _, u := range []string{"/privacy-policy", "/terms-of-use"} {
-		if !strings.Contains(body, "<loc>https://www.patriotpest.pro"+u+"</loc>") {
+		if !strings.Contains(body, "<loc>https://patriotpest.pro"+u+"</loc>") {
 			t.Errorf("sitemap.xml missing %s", u)
 		}
 	}
