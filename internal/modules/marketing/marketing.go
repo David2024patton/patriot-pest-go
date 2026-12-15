@@ -945,6 +945,7 @@ func (m *Module) contactPost(w http.ResponseWriter, r *http.Request) {
 	message := strings.TrimSpace(r.FormValue("message"))
 	zip := strings.TrimSpace(r.FormValue("zip"))
 	pest := strings.TrimSpace(r.FormValue("pest"))
+	referral := normalizeReferralCode(r.FormValue("referral_code"))
 
 	var errs []string
 	if name == "" {
@@ -980,7 +981,7 @@ func (m *Module) contactPost(w http.ResponseWriter, r *http.Request) {
 		view.Page(w, r, "contact", contactT, contactD, metaKeywords, m.base(map[string]any{
 			"Errors":  errs,
 			"OldName": name, "OldEmail": email, "OldPhone": phone, "OldMessage": message,
-			"OldZip": zip, "OldPest": pest,
+			"OldZip": zip, "OldPest": pest, "OldReferral": referral,
 			"Csrf": m.csrfField(r, w), "PestOptions": pestOptionsHTML(pest),
 		}))
 		return
@@ -992,13 +993,14 @@ func (m *Module) contactPost(w http.ResponseWriter, r *http.Request) {
 	// local store (source='website'), so it is never discarded.
 	lead := leadForm{
 		Name: name, Phone: phone, Email: email,
-		Detail: leadDetail("Contact form", pest, zip),
-		Notes:  message,
+		Detail:   leadDetail("Contact form", pest, zip),
+		Notes:    message,
+		Referral: referral,
 	}
 	delivered := true
 	if err := m.captureLead(lead); err != nil {
 		slog.Error("contact lead capture failed, saving locally", "err", err, "email", email, "phone", phone)
-		if res := data.CreateSignup(m.DBPath, name, email, phone, "", "", zip); !res.OK {
+		if res := data.CreateSignup(m.DBPath, name, email, phone, "", "", zip, referral); !res.OK {
 			slog.Error("contact lead local save failed", "err", res.Err, "email", email, "phone", phone, "message", message)
 			delivered = false
 		}
@@ -1009,9 +1011,9 @@ func (m *Module) contactPost(w http.ResponseWriter, r *http.Request) {
 		// business never received.
 		w.WriteHeader(http.StatusInternalServerError)
 		view.PageStatus(w, r, 500, "contact", contactT, contactD, metaKeywords, m.base(map[string]any{
-			"Errors":      []string{"We could not save your message just now. Please call (509) 471-5767 and we will take it by phone."},
-			"OldName":     name, "OldEmail": email, "OldPhone": phone, "OldMessage": message,
-			"OldZip": zip, "OldPest": pest,
+			"Errors":  []string{"We could not save your message just now. Please call (509) 471-5767 and we will take it by phone."},
+			"OldName": name, "OldEmail": email, "OldPhone": phone, "OldMessage": message,
+			"OldZip": zip, "OldPest": pest, "OldReferral": referral,
 			"Csrf": m.csrfField(r, w), "PestOptions": pestOptionsHTML(pest),
 		}))
 		return

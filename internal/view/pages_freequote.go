@@ -7,7 +7,7 @@ package view
 // where the home is, and how to reach the customer, posted to the same
 // lead capture as the contact form (CRM contact + staff alert).
 // Data: .Success (string), .Errors ([]string), .OldName/.OldEmail/
-// .OldPhone/.OldAddress/.OldCity/.OldZip (prior input), .PestOptions
+// .OldPhone/.OldAddress/.OldCity/.OldZip/.OldReferral (prior input), .PestOptions
 // (template.HTML select options), .Csrf (template.HTML hidden input),
 // .AnalyticsEvent ("generate_lead" fires the gtag conversion event).
 const pageFreeQuote = `<section class="block">
@@ -95,6 +95,11 @@ const pageFreeQuote = `<section class="block">
         <div class="field">
           <label for="fq-message">Anything we should know? (optional)</label>
           <textarea id="fq-message" name="message" placeholder="Where you are seeing them, how bad it is, and when you would like us to come out...">{{.OldMessage}}</textarea>
+        </div>
+        <div class="field">
+          <label for="fq-referral">Referral code (optional)</label>
+          <input type="text" id="fq-referral" name="referral_code" maxlength="40" autocomplete="off" value="{{.OldReferral}}">
+          <p style="color:var(--khaki);font-size:.85rem;line-height:1.5;margin-top:.35rem">Saw us on social media or a friend sent you? Put the code here.</p>
         </div>
         <div class="field">
           <label for="fq-sms-consent" style="display:flex;gap:.6rem;align-items:flex-start;font-weight:400;line-height:1.5">

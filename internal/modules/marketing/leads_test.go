@@ -48,6 +48,63 @@ func TestCaptureLeadPostsToConsole(t *testing.T) {
 	}
 }
 
+func TestNormalizeReferralCode(t *testing.T) {
+	cases := map[string]string{
+		"WINTER 26":  "WINTER26",
+		"winter26":   "WINTER26",
+		"WINTER-26":  "WINTER26",
+		"  patriot ": "PATRIOT",
+		"":           "",
+		"   ":        "",
+		"a-b c--d":   "ABCD",
+	}
+	for in, want := range cases {
+		if got := normalizeReferralCode(in); got != want {
+			t.Errorf("normalizeReferralCode(%q) = %q, want %q", in, got, want)
+		}
+	}
+}
+
+func TestCaptureLeadCarriesReferralCode(t *testing.T) {
+	var gotBody map[string]string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		raw, _ := io.ReadAll(r.Body)
+		_ = json.Unmarshal(raw, &gotBody)
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"ok":true}`))
+	}))
+	defer srv.Close()
+
+	m := &Module{AlphaFluxURL: srv.URL, AlphaFluxKey: "afx_test"}
+	err := m.captureLead(leadForm{
+		Name: "Sam Lead", Phone: "5095550199", Email: "sam@example.com",
+		Detail: "Contact form | Pest: ants | ZIP: 99006", Notes: "Ants in the kitchen",
+		Referral: "WINTER26",
+	})
+	if err != nil {
+		t.Fatalf("captureLead: %v", err)
+	}
+	if !strings.HasSuffix(gotBody["detail"], " | Referral: WINTER26") {
+		t.Errorf("detail = %q, want referral appended", gotBody["detail"])
+	}
+	if !strings.Contains(gotBody["notes"], "Referral code: WINTER26") {
+		t.Errorf("notes = %q, want referral line", gotBody["notes"])
+	}
+
+	// No code: detail and notes pass through untouched.
+	gotBody = nil
+	err = m.captureLead(leadForm{
+		Name: "Sam Lead", Phone: "5095550199",
+		Detail: "Contact form", Notes: "Hello",
+	})
+	if err != nil {
+		t.Fatalf("captureLead without referral: %v", err)
+	}
+	if gotBody["detail"] != "Contact form" || gotBody["notes"] != "Hello" {
+		t.Errorf("empty referral must not alter detail/notes: %v", gotBody)
+	}
+}
+
 func TestCaptureLeadOffWithoutKey(t *testing.T) {
 	m := &Module{AlphaFluxURL: "https://alphaflux.net"}
 	if err := m.captureLead(leadForm{Name: "Sam"}); err != errLeadCaptureOff {

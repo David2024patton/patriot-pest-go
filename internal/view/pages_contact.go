@@ -2,7 +2,7 @@ package view
 
 // pageContact — templates/pages/contact.php. Contact + free-quote form.
 // Data: .Success (string), .Errors ([]string), .OldName/.OldEmail/.OldPhone/
-// .OldMessage/.OldZip/.OldPest (prior input for re-population), .Csrf
+// .OldMessage/.OldZip/.OldPest/.OldReferral (prior input for re-population), .Csrf
 // (template.HTML hidden input), .PestOptions (template.HTML picker options),
 // .AnalyticsEvent ("generate_lead" fires the gtag conversion event).
 const pageContact = `<section class="block">
@@ -87,6 +87,11 @@ const pageContact = `<section class="block">
           <div class="field">
             <label for="message">How can we help?</label>
             <textarea id="message" name="message" required placeholder="Tell us about the pest, your location, and preferred timing…">{{.OldMessage}}</textarea>
+          </div>
+          <div class="field">
+            <label for="referral">Referral code (optional)</label>
+            <input type="text" id="referral" name="referral_code" maxlength="40" autocomplete="off" value="{{.OldReferral}}">
+            <p style="color:var(--khaki);font-size:.85rem;line-height:1.5;margin-top:.35rem">Saw us on social media or a friend sent you? Put the code here.</p>
           </div>` + smsConsent + `
           <div class="form-actions">
             <button type="submit" class="btn btn-primary">Send Message ▸</button>
