@@ -283,6 +283,7 @@ const pageHomePop = `<!-- ============ POP HERO ============ -->
         <div class="field"><label for="q-zip">ZIP Code</label><input type="text" id="q-zip" name="zip" maxlength="10" autocomplete="postal-code"></div>
       </div>
       <div class="field"><label for="q-message">Message *</label><textarea id="q-message" name="message" required placeholder="Tell us about the pest, your location, and preferred timing..."></textarea></div>
+      <div class="field"><label for="q-referral">Referral code (optional)</label><input type="text" id="q-referral" name="referral_code" maxlength="40" autocomplete="off"><p style="color:var(--khaki);font-size:.85rem;line-height:1.5;margin-top:.35rem">Saw us on social media or a friend sent you? Put the code here.</p></div>
       ` + smsConsent + `
       <div class="form-actions"><button type="submit" class="pop-btn primary">Send Message</button></div>
     </form>

@@ -29,6 +29,28 @@ type leadForm struct {
 	Email  string
 	Detail string // which form, pest, ZIP: "Contact form | Pest: ants | ZIP: 99006"
 	Notes  string // the form's message; stored on the new CRM contact
+	// Referral is the visitor's referral code, already normalized by
+	// normalizeReferralCode ("" when the optional field was left empty).
+	Referral string
+}
+
+// normalizeReferralCode canonicalizes a submitted referral code so the
+// same code always stores identically: uppercased, with spaces and
+// hyphens stripped ("WINTER 26", "winter26" and "WINTER-26" all store
+// as "WINTER26"). Length is capped so a pasted paragraph cannot bloat
+// the lead record; the field is optional and never blocks a submission.
+func normalizeReferralCode(s string) string {
+	var b strings.Builder
+	for _, c := range strings.ToUpper(strings.TrimSpace(s)) {
+		if c == ' ' || c == '-' || c == '\t' {
+			continue
+		}
+		b.WriteRune(c)
+		if b.Len() >= 40 {
+			break
+		}
+	}
+	return b.String()
 }
 
 // errLeadCaptureOff is returned when no AlphaFlux key is configured.
@@ -49,13 +71,26 @@ func (m *Module) captureLead(l leadForm) error {
 	if base == "" {
 		base = "https://alphaflux.net"
 	}
+	// A referral code rides in the two fields the console stores on
+	// the CRM contact and shows with the lead: the detail string (the
+	// M1 attribution record) and the notes, so the code is visible
+	// wherever the lead is read, including the staff alert the
+	// console fires from this capture.
+	detail, notes := l.Detail, l.Notes
+	if l.Referral != "" {
+		detail += " | Referral: " + l.Referral
+		if notes != "" {
+			notes += "\n"
+		}
+		notes += "Referral code: " + l.Referral
+	}
 	payload, err := json.Marshal(map[string]string{
 		"name":    l.Name,
 		"phone":   l.Phone,
 		"email":   l.Email,
 		"channel": "website_form",
-		"detail":  l.Detail,
-		"notes":   l.Notes,
+		"detail":  detail,
+		"notes":   notes,
 	})
 	if err != nil {
 		return fmt.Errorf("lead capture encode: %w", err)

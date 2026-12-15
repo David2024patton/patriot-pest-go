@@ -75,6 +75,11 @@ const pageSignup = `<section class="block">
           <label for="pest">What pest is bugging you?</label>
           <select id="pest" name="pest">{{raw .PestOptions}}</select>
         </div>
+        <div class="field">
+          <label for="referral">Referral code (optional)</label>
+          <input type="text" id="referral" name="referral_code" maxlength="40" autocomplete="off" value="{{.OldReferral}}">
+          <p style="color:var(--khaki);font-size:.85rem;line-height:1.5;margin-top:.35rem">Saw us on social media or a friend sent you? Put the code here.</p>
+        </div>
         <script>
         (function(){
           try {

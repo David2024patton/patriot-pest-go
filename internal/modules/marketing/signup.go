@@ -50,6 +50,7 @@ func (m *Module) signupPost(w http.ResponseWriter, r *http.Request) {
 	state := strings.ToUpper(strings.TrimSpace(r.FormValue("state")))
 	zip := strings.TrimSpace(r.FormValue("zip"))
 	pest := strings.TrimSpace(r.FormValue("pest"))
+	referral := normalizeReferralCode(r.FormValue("referral_code"))
 
 	var errs []string
 	if name == "" {
@@ -84,12 +85,13 @@ func (m *Module) signupPost(w http.ResponseWriter, r *http.Request) {
 			"Errors":  errs,
 			"OldName": name, "OldEmail": email, "OldPhone": phone,
 			"OldCity": city, "OldState": state, "OldZip": zip, "OldPest": pest,
-			"Csrf": m.csrfField(r, w), "PestOptions": pestOptionsHTML(pest),
+			"OldReferral": referral,
+			"Csrf":        m.csrfField(r, w), "PestOptions": pestOptionsHTML(pest),
 		}))
 		return
 	}
 
-	res := data.CreateSignup(m.DBPath, name, email, phone, city, state, zip)
+	res := data.CreateSignup(m.DBPath, name, email, phone, city, state, zip, referral)
 	if !res.OK {
 		// The user gets the generic message; the log gets the real error.
 		slog.Error("signup failed", "email", email, "err", res.Err)
@@ -97,7 +99,8 @@ func (m *Module) signupPost(w http.ResponseWriter, r *http.Request) {
 			"Errors":  []string{res.Message},
 			"OldName": name, "OldEmail": email, "OldPhone": phone,
 			"OldCity": city, "OldState": state, "OldZip": zip, "OldPest": pest,
-			"Csrf": m.csrfField(r, w), "PestOptions": pestOptionsHTML(pest),
+			"OldReferral": referral,
+			"Csrf":        m.csrfField(r, w), "PestOptions": pestOptionsHTML(pest),
 		}))
 		return
 	}
@@ -112,8 +115,9 @@ func (m *Module) signupPost(w http.ResponseWriter, r *http.Request) {
 	}
 	if err := m.captureLead(leadForm{
 		Name: name, Phone: phone, Email: email,
-		Detail: leadDetail("Signup form", pest, zip),
-		Notes:  notes,
+		Detail:   leadDetail("Signup form", pest, zip),
+		Notes:    notes,
+		Referral: referral,
 	}); err != nil {
 		slog.Error("signup lead capture failed (local record kept)", "err", err, "email", email)
 	}

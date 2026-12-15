@@ -69,6 +69,7 @@ func (m *Module) freeQuotePost(w http.ResponseWriter, r *http.Request) {
 	zip := strings.TrimSpace(r.FormValue("zip"))
 	pest := strings.TrimSpace(r.FormValue("pest"))
 	message := strings.TrimSpace(r.FormValue("message"))
+	referral := normalizeReferralCode(r.FormValue("referral_code"))
 	consent := r.FormValue("sms_consent")
 
 	var errs []string
@@ -108,7 +109,7 @@ func (m *Module) freeQuotePost(w http.ResponseWriter, r *http.Request) {
 			"Errors":  errs,
 			"OldName": name, "OldEmail": email, "OldPhone": phone,
 			"OldAddress": address, "OldCity": city, "OldZip": zip,
-			"OldMessage":  message,
+			"OldMessage": message, "OldReferral": referral,
 			"Csrf":        m.csrfField(r, w),
 			"PestOptions": pestOptionsHTML(pest),
 		})
@@ -137,29 +138,30 @@ func (m *Module) freeQuotePost(w http.ResponseWriter, r *http.Request) {
 	}
 
 	lead := leadForm{
-		Name:   name,
-		Phone:  phone,
-		Email:  email,
-		Detail: leadDetail("Free quote form (/free-quote)", pest, zip),
-		Notes:  notes.String(),
+		Name:     name,
+		Phone:    phone,
+		Email:    email,
+		Detail:   leadDetail("Free quote form (/free-quote)", pest, zip),
+		Notes:    notes.String(),
+		Referral: referral,
 	}
 	if err := m.captureLead(lead); err != nil {
 		slog.Error("free quote lead capture failed, saving locally", "err", err, "phone", phone)
-		res := data.CreateSignup(m.DBPath, name, email, phone, city, "", zip)
+		res := data.CreateSignup(m.DBPath, name, email, phone, city, "", zip, referral)
 		if !res.OK {
 			slog.Error("free quote lead local save failed", "err", res.Err, "phone", phone)
 			render(map[string]any{
 				"Errors":  []string{"We could not save your request just now. Please call (509) 471-5767 and we will price it on the spot."},
 				"OldName": name, "OldEmail": email, "OldPhone": phone,
 				"OldAddress": address, "OldCity": city, "OldZip": zip,
-				"OldMessage":  message,
+				"OldMessage": message, "OldReferral": referral,
 				"Csrf":        m.csrfField(r, w),
 				"PestOptions": pestOptionsHTML(pest),
 			})
 			return
 		}
 	}
-	slog.Info("Free quote form submitted", "phone", phone, "pest", pest, "zip", zip)
+	slog.Info("Free quote form submitted", "phone", phone, "pest", pest, "zip", zip, "referral", referral)
 	render(map[string]any{
 		"Success":        "Thank you. We got your quote request and will call you within one business day with your price, usually much faster.",
 		"AnalyticsEvent": "generate_lead",
